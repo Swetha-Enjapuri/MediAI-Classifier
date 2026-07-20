@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MediAI — AI-Powered Medical Diagnosis Classifier</title>
+<meta name="description" content="AI-powered medical diagnosis classifier with Explainable AI, Smart Recommendations, Emergency Alerts, and Nearby Hospital Finder.">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- AUTH PAGE -->
+<div id="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div style="font-size:3.2rem">&#129516;</div>
+      <h1>MediAI</h1>
+      <p>AI-Powered Medical Diagnosis</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login-btn" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-reg-btn" onclick="switchAuthTab('register')">Register</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="login-tab">
+      <div class="form-group"><label class="form-label">Email</label>
+        <input id="li-email" type="email" class="form-input" placeholder="you@example.com"></div>
+      <div class="form-group"><label class="form-label">Password</label>
+        <input id="li-pwd" type="password" class="form-input" placeholder="Enter password"></div>
+      <div id="li-error" class="alert alert-danger hidden">Invalid email or password.</div>
+      <div style="text-align:right;margin-top:4px"><a href="#" onclick="switchAuthTab('forgot')" style="font-size:0.8rem;color:var(--primary);text-decoration:none;">Forgot Password?</a></div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()" style="margin-top:8px">Sign In</button>
+    </div>
+    <!-- REGISTER -->
+    <div id="register-tab" class="hidden">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name</label><input id="r-name" class="form-input" placeholder="John Doe"></div>
+        <div class="form-group"><label class="form-label">Age</label><input id="r-age" type="number" class="form-input" value="30" min="18" max="100"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email</label><input id="r-email" type="email" class="form-input" placeholder="you@example.com"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Gender</label>
+          <select id="r-gender" class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="form-group"><label class="form-label">Password</label><input id="r-pwd" type="password" class="form-input" placeholder="Create password"></div>
+      </div>
+      <div class="form-section-label">Emergency Contact</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Contact Name</label><input id="r-ecname" class="form-input" placeholder="Jane Doe"></div>
+        <div class="form-group"><label class="form-label">Contact Email</label><input id="r-ecemail" type="email" class="form-input" placeholder="jane@example.com"></div>
+      </div>
+      <div class="form-section-label">Email Alert Setup (for sending alerts)</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Your Gmail</label><input id="r-gmail" type="email" class="form-input" placeholder="you@gmail.com"></div>
+        <div class="form-group"><label class="form-label">App Password <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color:var(--primary);font-size:.72rem">(get here)</a></label><input id="r-apppass" type="password" class="form-input" placeholder="xxxx xxxx xxxx xxxx"></div>
+      </div>
+      <div id="r-error" class="alert alert-danger hidden"></div>
+      <div id="r-success" class="alert alert-success hidden"></div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()" style="margin-top:8px">Create Account</button>
+    </div>
+    <!-- FORGOT PASSWORD -->
+    <div id="forgot-tab" class="hidden">
+      <p style="font-size:0.9rem;margin-bottom:16px;color:var(--text-muted)">Enter your email to receive a password reset link.</p>
+      <div class="form-group"><label class="form-label">Email</label>
+        <input id="fp-email" type="email" class="form-input" placeholder="you@example.com"></div>
+      <div id="fp-msg" class="alert hidden"></div>
+      <button class="btn btn-primary btn-full" onclick="doForgotPassword()" style="margin-top:8px">Send Reset Link</button>
+      <div style="text-align:center;margin-top:16px"><a href="#" onclick="switchAuthTab('login')" style="font-size:0.8rem;color:var(--text-muted);text-decoration:none;">Back to Login</a></div>
+    </div>
+    <!-- RESET PASSWORD -->
+    <div id="reset-tab" class="hidden">
+      <p style="font-size:0.9rem;margin-bottom:16px;color:var(--text-muted)">Enter your new password below.</p>
+      <div class="form-group"><label class="form-label">New Password</label>
+        <input id="rp-pwd" type="password" class="form-input" placeholder="Enter new password"></div>
+      <div id="rp-msg" class="alert hidden"></div>
+      <button class="btn btn-primary btn-full" onclick="doResetPassword()" style="margin-top:8px">Reset Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" class="app-shell hidden">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div style="font-size:1.8rem">&#129516;</div>
+      <div class="logo-name">MediAI</div>
+      <div class="logo-tagline">AI Medical Diagnosis</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-name" id="sb-name">--</div>
+      <div class="user-email" id="sb-email">--</div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')"><span class="nav-icon">&#127968;</span> Dashboard</button>
+      <button class="nav-item" data-page="predictor" onclick="navigate('predictor')"><span class="nav-icon">&#128300;</span> Diagnosis</button>
+      <button class="nav-item" data-page="upload" onclick="navigate('upload')"><span class="nav-icon">&#128196;</span> Upload Report</button>
+      <button class="nav-item" data-page="emergency" onclick="navigate('emergency')"><span class="nav-icon">&#128680;</span> Emergency</button>
+      <button class="nav-item" data-page="hospitals" onclick="navigate('hospitals')"><span class="nav-icon">&#127973;</span> Nearby Hospitals</button>
+      <button class="nav-item" data-page="history" onclick="navigate('history')"><span class="nav-icon">&#128203;</span> History</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="model-status" class="model-status-pill loading">
+        <span class="status-dot"></span> <span id="status-text">Models loading...</span>
+      </div>
+      <button class="btn btn-outline btn-sm w-full" style="margin-top:10px" onclick="doLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page">
+      <div class="page-header" style="text-align:center;margin-bottom:36px">
+        <div class="page-title" style="font-size:1.8rem">Welcome, <span id="dash-name">--</span></div>
+        <div class="page-subtitle" style="font-size:.95rem;margin-top:6px">How would you like to check your health today?</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:960px;margin:0 auto">
+        <!-- Manual Diagnosis -->
+        <div class="card clickable" onclick="navigate('predictor')" style="text-align:center;padding:36px 24px;cursor:pointer;transition:all .2s;border:2px solid transparent" onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='none'">
+          <div style="font-size:3rem;margin-bottom:16px">&#128300;</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:8px">Enter Details Manually</div>
+          <div style="font-size:.84rem;color:var(--text-muted);line-height:1.6">Fill in your clinical values like glucose, BMI, blood pressure and get instant AI diagnosis.</div>
+        </div>
+        <!-- Upload Report -->
+        <div class="card clickable" onclick="navigate('upload')" style="text-align:center;padding:36px 24px;cursor:pointer;transition:all .2s;border:2px solid transparent" onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='none'">
+          <div style="font-size:3rem;margin-bottom:16px">&#128196;</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:8px">Upload Hospital Report</div>
+          <div style="font-size:.84rem;color:var(--text-muted);line-height:1.6">Upload your lab report (PDF or image) and we'll automatically extract your clinical values.</div>
+        </div>
+        <!-- Voice / Emergency -->
+        <div class="card clickable" onclick="navigate('emergency')" style="text-align:center;padding:36px 24px;cursor:pointer;transition:all .2s;border:2px solid transparent" onmouseover="this.style.borderColor='var(--danger)';this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='none'">
+          <div style="font-size:3rem;margin-bottom:16px">&#127908;</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:8px">Speak Your Symptoms</div>
+          <div style="font-size:.84rem;color:var(--text-muted);line-height:1.6">Can't type? Just tap the mic and describe how you're feeling — get instant emergency guidance.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAGNOSIS -->
+    <div id="page-predictor" class="page hidden">
+      <div class="page-header">
+        <div class="page-title">Run Diagnosis</div>
+        <div class="page-subtitle">Enter clinical values to get an AI-powered diabetes risk prediction.</div>
+      </div>
+      <div id="pred-loading" class="alert alert-info">AI models are loading in the background, please wait...</div>
+      <div class="card mb-24">
+        <div class="card-title">Patient Clinical Data</div>
+        <div class="input-grid">
+          <div class="form-group"><label class="form-label">Pregnancies</label><input id="f-preg" type="number" class="form-input" value="2" min="0" max="20"><div class="form-hint">Number of pregnancies</div></div>
+          <div class="form-group"><label class="form-label">Glucose (mg/dL)</label><input id="f-glu" type="number" class="form-input" value="110" min="50" max="250"><div class="form-hint">Fasting blood glucose</div></div>
+          <div class="form-group"><label class="form-label">Blood Pressure (mm Hg)</label><input id="f-bp" type="number" class="form-input" value="72" min="40" max="140"><div class="form-hint">Diastolic BP</div></div>
+          <div class="form-group"><label class="form-label">Skin Thickness (mm)</label><input id="f-skin" type="number" class="form-input" value="20" min="0" max="99"><div class="form-hint">Triceps skin fold</div></div>
+          <div class="form-group"><label class="form-label">Insulin (uU/mL)</label><input id="f-ins" type="number" class="form-input" value="80" min="0" max="900"><div class="form-hint">2-hour serum insulin</div></div>
+          <div class="form-group"><label class="form-label">BMI (kg/m2)</label><input id="f-bmi" type="number" step="0.1" class="form-input" value="28.5" min="10" max="70"><div class="form-hint">Body mass index</div></div>
+          <div class="form-group"><label class="form-label">Diabetes Pedigree</label><input id="f-dpf" type="number" step="0.001" class="form-input" value="0.47" min="0" max="2.5"><div class="form-hint">Family history score</div></div>
+          <div class="form-group"><label class="form-label">Age (years)</label><input id="f-age" type="number" class="form-input" value="33" min="21" max="90"><div class="form-hint">Patient age</div></div>
+        </div>
+        <div style="margin-top:18px">
+          <button class="btn btn-primary" id="predict-btn" onclick="runPrediction()">Analyze & Predict</button>
+        </div>
+      </div>
+      <!-- Results -->
+      <div id="pred-results" class="hidden">
+        <div class="section-divider"><span>Diagnosis Result</span></div>
+        <div class="result-strip" id="result-strip">
+          <div class="result-main"><div class="result-label">Consensus</div><div class="result-big" id="rc-consensus">--</div></div>
+          <div class="result-sep"></div>
+          <div class="result-main"><div class="result-label">Risk Level</div><div id="rc-risk-badge" style="margin-top:6px"></div></div>
+          <div class="result-sep"></div>
+          <div class="result-main"><div class="result-label">Confidence</div><div class="result-big" id="rc-conf">--</div></div>
+          <div class="result-sep"></div>
+          <div class="result-prob"><div class="result-label">Model Probabilities</div><div id="rc-probas"></div></div>
+        </div>
+        <!-- XAI -->
+        <div class="card mb-16">
+          <div class="card-title">Why This Prediction? <span class="badge badge-primary" style="font-size:.72rem;margin-left:8px">Explainable AI</span></div>
+          <p class="text-muted text-sm" style="margin-bottom:16px">Top clinical factors that drove the AI's decision:</p>
+          <div id="xai-factors"></div>
+        </div>
+        <!-- Recommendations -->
+        <div class="card mb-16">
+          <div class="card-title">Health Recommendations</div>
+          <div class="rec-tabs">
+            <button class="rec-tab active" onclick="switchRecTab('diet')">Diet</button>
+            <button class="rec-tab" onclick="switchRecTab('exercise')">Exercise</button>
+            <button class="rec-tab" onclick="switchRecTab('doctor')">Doctor</button>
+            <button class="rec-tab" onclick="switchRecTab('lifestyle')">Lifestyle</button>
+          </div>
+          <div id="rec-content" class="rec-content-box"></div>
+        </div>
+        <!-- Emergency alert (HIGH risk only) -->
+        <div id="alert-section" class="card hidden" style="border:2px solid #FECACA">
+          <div class="alert alert-danger" style="margin-bottom:16px"><b>HIGH RISK</b> — Your emergency contact will be alerted immediately.</div>
+          <button class="btn btn-danger btn-full" onclick="sendAlert()">Send Alert to Emergency Contact Now</button>
+          <div id="alert-result" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOAD REPORT -->
+    <div id="page-upload" class="page hidden">
+      <div class="page-header">
+        <div class="page-title">Upload Hospital Report</div>
+        <div class="page-subtitle">Upload your lab report — we'll extract clinical values automatically.</div>
+      </div>
+      <div class="card mb-24" id="upload-step1">
+        <div class="card-title">Step 1 — Choose your report file</div>
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('report-file').click()"
+             ondragover="event.preventDefault();this.classList.add('drag-over')"
+             ondragleave="this.classList.remove('drag-over')"
+             ondrop="handleDrop(event)">
+          <div class="dz-icon">&#128194;</div>
+          <div class="dz-text">Click to browse or drag & drop here</div>
+          <div class="dz-hint">Supports PDF, JPG, PNG, TXT</div>
+          <input type="file" id="report-file" accept=".pdf,.jpg,.jpeg,.png,.txt" class="hidden" onchange="handleFileSelect(event)">
+        </div>
+        <div id="upload-status" class="hidden" style="margin-top:14px"></div>
+      </div>
+      <div id="upload-step2" class="hidden">
+        <div class="card mb-16">
+          <div class="card-title">Step 2 — Review Extracted Values</div>
+          <div id="extract-msg" class="alert alert-success mb-16"></div>
+          <div id="preview-image-wrap" class="hidden" style="margin-bottom:16px"><img id="preview-image" style="max-width:100%;border-radius:8px;border:1px solid var(--border)"></div>
+          <div id="extract-grid" class="input-grid"></div>
+          <div style="margin-top:18px;display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="useExtractedValues()">Use These Values for Diagnosis</button>
+            <button class="btn btn-outline" onclick="resetUpload()">Upload Another</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMERGENCY -->
+    <div id="page-emergency" class="page hidden">
+      <div class="page-header">
+        <div class="page-title">Emergency Help</div>
+        <div class="page-subtitle">Describe your symptoms by voice or text — get instant guidance.</div>
+      </div>
+      <div class="emergency-layout">
+        <div class="card">
+          <div class="card-title">Describe the Situation</div>
+          <div class="mic-section">
+            <button class="mic-btn" id="mic-btn" onclick="toggleMic()">&#127908;</button>
+            <div class="mic-label" id="mic-label">Tap to speak</div>
+            <div class="mic-status" id="mic-status"></div>
+          </div>
+          <div class="or-divider"><span>or type below</span></div>
+          <div class="form-group">
+            <label class="form-label">Describe symptoms</label>
+            <textarea id="em-text" class="form-input" rows="5"
+              placeholder="e.g. Chest pain, very high blood sugar, severe headache, feeling dizzy..."
+              style="resize:vertical"></textarea>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="analyzeEmergency()" style="margin-top:8px">Get Emergency Guidance</button>
+        </div>
+        <div id="em-guidance-panel" class="em-guidance-card hidden">
+          <div class="em-severity-banner" id="em-severity-banner">
+            <div class="em-severity-icon" id="em-sev-icon">--</div>
+            <div class="em-severity-label" id="em-sev-label">Analyzing...</div>
+          </div>
+          <div class="card-title" style="margin:18px 26px 10px">Immediate Actions</div>
+          <ul class="em-guidance-list" id="em-guidance-list"></ul>
+          <div class="em-contact-box" id="em-contact-box">
+            <div class="em-contact-label">Emergency Contact</div>
+            <div class="em-contact-name" id="em-contact-name">--</div>
+            <div class="em-contact-email" id="em-contact-email">--</div>
+          </div>
+          <div style="padding:0 26px 18px">
+            <button class="btn btn-danger btn-full" onclick="sendEmergencyAlert()">Alert My Emergency Contact Now</button>
+            <div id="em-alert-result" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEARBY HOSPITALS -->
+    <div id="page-hospitals" class="page hidden">
+      <div class="page-header">
+        <div class="page-title">Nearby Hospitals</div>
+        <div class="page-subtitle">Find hospitals near your current location for quick medical help.</div>
+      </div>
+      <div class="card mb-24">
+        <div class="card-title">Your Location</div>
+        <div id="location-status" class="alert alert-info">Click the button below to detect your location.</div>
+        <button class="btn btn-primary" id="locate-btn" onclick="detectLocation()">Detect My Location</button>
+        <div id="location-info" class="hidden" style="margin-top:16px">
+          <p style="font-size:.88rem"><strong>Coordinates:</strong> <span id="loc-coords"></span></p>
+        </div>
+      </div>
+      <div id="hospital-results" class="hidden">
+        <div class="card mb-16">
+          <div class="card-title">Hospitals Near You</div>
+          <div id="hospital-list"></div>
+          <div style="margin-top:16px">
+            <a id="maps-link" href="#" target="_blank" class="btn btn-primary">Open Google Maps for More</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Map View</div>
+          <div style="border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)">
+            <iframe id="hospital-map" width="100%" height="400" style="border:0" loading="lazy" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="page-history" class="page hidden">
+      <div class="page-header flex-between">
+        <div><div class="page-title">My Health History</div><div class="page-subtitle">All your past diagnoses saved securely.</div></div>
+        <button class="btn btn-outline btn-sm" onclick="loadHistory()">Refresh</button>
+      </div>
+      <div id="history-content"></div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
